@@ -1,0 +1,117 @@
+# blacklodge on your own server: https by itself, sign-in with Notion or a passkey.
+#   make env      writes .env with random passwords; fill in the address and the Notion keys
+#   make up       builds and starts everything
+# The steps are in docs/self-hosting.md.
+name: blacklodge
+
+x-app: &app
+  image: blacklodge:local
+  build:
+    context: .
+    args:
+      BLACKLODGE_COMMITS: ${BLACKLODGE_COMMITS:-}
+      BLACKLODGE_CONTACT: ${SITE_CONTACT:-}
+  init: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.2-pg16
+    mem_limit: 512m
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run make env first}
+      POSTGRES_DB: blacklodge
+    volumes: [db:/var/lib/postgresql/data]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U postgres -d blacklodge -h 127.0.0.1]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  setup:
+    <<: *app
+    mem_limit: 256m
+    command: [python, docker/setup_db.py]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      BLACKLODGE_DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?}
+      BLACKLODGE_DB_API_PASSWORD: ${DB_API_PASSWORD:?}
+      BLACKLODGE_DB_WORKER_PASSWORD: ${DB_WORKER_PASSWORD:?}
+    depends_on: {db: {condition: service_healthy}}
+
+  auth:
+    <<: *app
+    user: signin
+    mem_limit: 256m
+    command: [python, app/server.py]
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+      SIGN_IN_DB: /data/auth/auth.db
+      PUBLIC_URL: https://${SITE_DOMAIN:?Set SITE_DOMAIN in .env}
+      NOTION_TOKEN: ${NOTION_TOKEN:-}
+      NOTION_CLIENT_ID: ${NOTION_CLIENT_ID:-}
+      NOTION_CLIENT_SECRET: ${NOTION_CLIENT_SECRET:-}
+      BLACKLODGE_ACCOUNTS_ADMIN_PASSKEY_ID: ${ADMIN_PASSKEY_ID:-}
+      BLACKLODGE_CONTACT: ${SITE_CONTACT:-}
+    volumes: [data:/data]
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    mem_limit: 512m
+    environment:
+      BLACKLODGE_DATABASE_URL: postgresql://blacklodge_api:${DB_API_PASSWORD:?}@db/blacklodge
+      BLACKLODGE_SIGN_IN_URL: http://auth:8080
+      BLACKLODGE_MCP_PUBLIC_ORIGIN: https://${SITE_DOMAIN:?}
+      BLACKLODGE_NOTION_REFRESH_MINUTES: "60"
+      BLACKLODGE_LANGUAGE: ${SITE_LANGUAGE:-en}
+      BLACKLODGE_TIMEZONE: ${SITE_TIMEZONE:-UTC}
+      BLACKLODGE_NOTION_SECRET: ${ENCRYPTION_KEY:-}
+      BLACKLODGE_NOTION_APP_ID: ${NOTION_APP_ID:-}
+      BLACKLODGE_NOTION_APP_SECRET: ${NOTION_APP_SECRET:-}
+    volumes: [data:/data]
+    depends_on: {setup: {condition: service_completed_successfully}, auth: {condition: service_started}}
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/workspace/', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    <<: *app
+    mem_limit: 768m
+    command: [python, -m, nextstack.worker, --queue, indexing, --handlers, nextstack.index_handlers, --poll-seconds, "5"]
+    environment:
+      BLACKLODGE_WORKER_DATABASE_URL: postgresql://blacklodge_worker:${DB_WORKER_PASSWORD:?}@db/blacklodge
+    volumes: [data:/data]
+    depends_on: {setup: {condition: service_completed_successfully}}
+    restart: unless-stopped
+
+  # Only for docker/restore.sh: it changes the files of the sign-in and of the API at once.
+  data:
+    <<: *app
+    profiles: [restore]
+    user: root
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    network_mode: none
+    environment: {ADMIN_PASSKEY_ID: "${ADMIN_PASSKEY_ID:-}"}
+    entrypoint: [python, docker/site_data.py]
+    volumes: [data:/data]
+
+  proxy:
+    image: caddy:2-alpine
+    mem_limit: 128m
+    environment: {SITE_DOMAIN: "${SITE_DOMAIN:?}"}
+    ports: ["80:80", "443:443"]
+    volumes: ["./docker/Caddyfile:/etc/caddy/Caddyfile:ro", caddy:/data]
+    depends_on: {api: {condition: service_healthy}}
+    restart: unless-stopped
+
+volumes:
+  db:
+  data:
+  caddy:

@@ -1,0 +1,59 @@
+# ---- secrets: never commit ----
+.env
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ecdsa*
+id_ed25519*
+*.tok
+*.token
+*secret*
+!**/*secret*/
+known_hosts
+
+# ---- internal papers: audits, plans, reports, drafts of presentations ----
+# Everything in docs/ is internal unless it is named here.
+/docs/*
+!/docs/architecture.md
+!/docs/self-hosting.md
+!/docs/development.md
+!/docs/mcp.md
+!/docs/notion.md
+!/docs/machine-learning.md
+!/docs/deployment.md
+!/docs/images/
+/viz/
+/private/
+/reports/
+*audit*.md
+CLAUDE.local.md
+.claude/
+
+# ---- runtime data ----
+/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.dump
+
+# ---- generated ----
+__pycache__/
+*.pyc
+.venv/
+/nextstack/web/node_modules/
+/nextstack/web/dist/
+.DS_Store
+.vscode/
+.idea/
+
+# ---- backups made by `make backup` ----
+/backups/
+
+# ---- the public demo of the reference site ----
+/demo/

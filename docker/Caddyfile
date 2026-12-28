@@ -1,0 +1,26 @@
+# https for the site. The certificate is obtained and renewed by Caddy itself.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+	# Presentations are shown in a frame of our own page: the API answers with its own policy for them.
+	@pages not path_regexp ^/api/v2/workspaces/[^/]+/library/[0-9]+/viz
+	header @pages X-Frame-Options DENY
+	# A file is up to 100 MiB.
+	request_body {
+		max_size 105MB
+	}
+	redir /workspace /workspace/ 301
+
+	@site path /api/v2/* /workspace/* /admin /static/*
+	handle @site {
+		reverse_proxy api:8090
+	}
+	handle {
+		reverse_proxy auth:8080
+	}
+}

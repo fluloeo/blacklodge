@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>blacklodge</title>
+<link rel="icon" href="static/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="icon" href="static/icon.svg?v=2" type="image/svg+xml">
+<link rel="shortcut icon" href="static/favicon.ico?v=2">
+<link rel="apple-touch-icon" href="static/apple-touch-icon.png?v=2">
+<meta name="theme-color" content="#050505">
+<link rel="preload" href="fonts/it-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/it-lat.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:200 600;font-display:swap;src:url(fonts/it-cyr.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:200 600;font-display:swap;src:url(fonts/it-lat.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter Tight';font-style:italic;font-weight:300;font-display:swap;src:url(fonts/it-cyr-i.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'Inter Tight';font-style:italic;font-weight:300;font-display:swap;src:url(fonts/it-lat-i.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+:root{color-scheme:dark;--bg:#050505;--ink:#e8e8e8;--mut:#7c7c7c;--soft:rgba(255,255,255,.08);--red:#a3121c;--redl:#d22a36}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+/* one dark page background, on html only: a background on body would cover the eyes canvas behind it */
+html{background:var(--bg)}
+body{background:transparent;color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;position:relative}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+:focus-visible{outline:2px solid rgba(232,232,232,.6);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(5vw,20px)}
+
+.fog{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-2;display:block}
+.veil{position:fixed;left:50%;top:-10vh;width:min(76vw,820px);height:120vh;height:120lvh;margin-left:max(-38vw,-410px);z-index:-1;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.03) 14%,rgba(255,255,255,.008) 28%,rgba(255,255,255,.045) 44%,rgba(255,255,255,.012) 58%,rgba(255,255,255,.035) 74%,transparent);transform-origin:50% 0;animation:veil 16s ease-in-out infinite alternate}
+@keyframes veil{to{transform:skewX(-3deg) scaleX(1.05)}}
+.flares{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none}
+.fl{position:absolute;width:0;height:0;border-radius:50%;box-shadow:0 0 40px 16px rgba(255,255,255,.28),0 0 6px 4px #fff;opacity:.6;animation:fl 8s ease-in-out infinite;transition:opacity .2s}
+.fl::before,.fl::after{content:"";position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+.fl::before{width:min(34vw,380px);height:3px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.85),rgba(255,255,255,.25) 40%,transparent)}
+.fl::after{width:3px;height:min(40vh,340px);border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.8),rgba(255,255,255,.22) 40%,transparent)}
+.fl.s{transform:scale(.55);animation-delay:-4s}
+@keyframes fl{50%{opacity:.28}}
+.flash .fl{opacity:1;animation:none}
+/* vignette */
+body::after{content:"";position:fixed;left:0;right:0;top:-80px;height:calc(100vh + 160px);height:calc(100lvh + 160px);z-index:7;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.85))}
+
+
+.bi{position:relative;display:block;width:24px;height:24px;flex:none;animation:bipop .9s cubic-bezier(.2,1.5,.4,1) backwards .05s}
+.bi svg{display:block;width:100%;height:100%;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 0 14px rgba(255,255,255,.05);transition:box-shadow .4s}
+.bi .eye{transform-box:fill-box;transform-origin:center;animation:biblink 5.2s ease-in-out infinite 1.6s}
+.bi .eye+.eye{animation-delay:1.64s}
+.bi .ear{transform-box:fill-box;animation:biear 9s ease-in-out infinite 3s}
+.bi .el{transform-origin:100% 100%}
+.bi .er{transform-origin:0% 100%;animation-delay:3.15s}
+.brand:hover .bi svg{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 18px rgba(255,255,255,.12)}
+.bi i{position:absolute;right:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--redl);box-shadow:0 0 0 2px var(--bg),0 0 10px var(--redl);display:none;animation:pulse 2.4s ease-in-out infinite}
+.live .bi i{display:block}
+@keyframes bipop{0%{opacity:0;transform:scale(.4) rotate(-14deg)}60%{opacity:1}100%{transform:none}}
+@keyframes biblink{0%,93%,100%{transform:none}96%{transform:scaleY(.12)}}
+@keyframes biear{0%,86%,100%{transform:none}89%{transform:rotate(-7deg)}92%{transform:rotate(4deg)}95%{transform:rotate(-2deg)}}
+.bi .er{animation-name:biear2}
+@keyframes biear2{0%,86%,100%{transform:none}89%{transform:rotate(7deg)}92%{transform:rotate(-4deg)}95%{transform:rotate(2deg)}}
+/* Opening sequence. The original SVG moves as one piece into its new position. */
+#gate{display:grid;place-items:center;min-height:100svh;padding:0;isolation:isolate;overflow:hidden;position:relative}
+#gate::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 40% 38% at 50% 49%,#b3c9ed0a,transparent),radial-gradient(ellipse 78% 78% at center,transparent 35%,#0006)}
+.entry{--size:clamp(78px,21.5vw,124px);--key:max(48px,var(--size)*.5);--gap:calc(var(--size)*.05);--space:calc(var(--size)*.4);
+--move:calc(var(--key) + (var(--gap) + var(--space))/2);
+display:flex;align-items:center;gap:var(--space);position:relative}
+.mascot{position:relative;width:calc(var(--size)*1.24);height:calc(var(--size)*1.24);flex:none;z-index:2;pointer-events:none;animation:arrive 2.12s both}
+.mascot:before{content:"";position:absolute;inset:-65%;border-radius:100%;background:radial-gradient(closest-side,#c8d9ff1c,#cbd6ee09 55%,transparent);animation:breathe 5s ease-in-out infinite}
+.mascot .bi{width:100%;height:100%;animation:none;pointer-events:auto}
+.mascot .bi svg{border-radius:22%;box-shadow:0 0 0 1px #ffffff23,0 16px 60px #0008,0 0 36px #deecff0a;animation:slot 2.1s both}
+.mascot .bi svg>rect{animation:plate 2.02s both}
+.mascot .bi .el{animation:earLeft 2.2s both,biear 6s 2.2s infinite}
+.mascot .bi .er{animation:earRight 2.2s both,biear2 6s 2.2s infinite}
+.mascot .bi .eye{animation:wake 1.8s both,biblink 4.6s 1.8s infinite}
+.mascot:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:22%;background:linear-gradient(112deg,transparent 28%,#ffffff16 44%,#fff3 49%,transparent 65%) 120% 0/300% 100% no-repeat;animation:sweep .96s 1.45s both}
+@keyframes sweep{from{background-position:115% 0}to{background-position:-15% 0}}
+@keyframes plate{0%,57%{opacity:0}91%,100%{opacity:1}}
+@keyframes slot{0%,57%{box-shadow:none}95%,100%{box-shadow:0 0 0 1px #ffffff23,0 16px 60px #0008,0 0 36px #deecff0a}}
+@keyframes wake{0%,18%{transform:scaleY(.04)}28%,44%{transform:scaleY(1)}48%{transform:scaleY(.1)}54%,100%{transform:scaleY(1)}}
+@keyframes earLeft{0%{transform:rotate(-26deg)}26%{transform:rotate(4deg)}43%{transform:rotate(-9deg)}55%,100%{transform:none}}
+@keyframes earRight{0%{transform:rotate(27deg)}30%{transform:rotate(-6deg)}51%{transform:rotate(6deg)}65%,100%{transform:none}}
+@keyframes breathe{50%{opacity:.5}}
+@keyframes arrive{
+ 0%{transform:translateX(var(--move)) scale(2.75) rotate(-6deg);filter:blur(9px);opacity:0;animation-timing-function:ease-out}
+ 25%{transform:translateX(var(--move)) scale(2.22) rotate(-3deg);filter:none;opacity:1}
+ 49%{transform:translateX(var(--move)) scale(2.12) rotate(3deg);animation-timing-function:cubic-bezier(.68,.01,.18,1)}
+ 86%{transform:translateX(-3%) scale(.96) rotate(-2deg)}
+ 100%{transform:none}}
+.entryKeys{display:flex;gap:var(--gap)}
+.entryKeys button{position:relative;display:grid;place-items:center;width:var(--key);height:var(--key);padding:0;border:0;border-radius:0;appearance:none;background:none;box-shadow:none;color:#ddd;animation:dockIn .64s 1.39s backwards cubic-bezier(.19,1,.25,1);transition:color .22s}
+.entryKeys button+button{animation-delay:1.52s}
+.entryKeys button svg{width:68%;height:auto;transition:transform .24s}
+.entryKeys button:is(:hover,:focus-visible){color:white}
+.entryKeys button:is(:hover,:focus-visible) svg{transform:translateY(-2px) scale(1.06)}
+.entryKeys button:active svg{transform:scale(.95)}
+.entryKeys button:after{content:attr(data-hint);position:absolute;top:calc(100% + 4px);font-size:13px;color:#ccc;opacity:0;transform:translateY(-3px);transition:.24s;pointer-events:none}
+.entryKeys button:is(:hover,:focus-visible):after{opacity:1;transform:none}
+/* Notion is on its way: a quiet light behind the sign */
+.entryKeys button{isolation:isolate}
+.entryKeys button:before{content:"";position:absolute;inset:-45%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,#c8d9ff2e,#cbd6ee12 55%,transparent);opacity:0;transition:opacity .2s;pointer-events:none}
+.entryKeys button[aria-busy]{color:white}
+.entryKeys button[aria-busy]:before{opacity:1;animation:breathe 2.4s .2s ease-in-out infinite}
+.entryKeys button[aria-busy]:after{opacity:1;transform:none}
+@keyframes dockIn{from{opacity:0;transform:translateX(-22px) scale(.76);filter:blur(6px)}}
+@media(max-width:360px){.entry{--size:21vw}}
+@media(max-height:450px){.entry{--size:min(20vw,24vh)}}
+@media(prefers-reduced-motion:reduce){.entry *,.entry *:before,.entry *:after{animation:none!important}}
+
+#message{position:absolute;top:72%;width:min(90%,410px);text-align:center;text-wrap:balance;font-size:14px;color:#bbb}
+#message a{color:inherit}
+/* the vignette darkens the foot of the page: the grey is lighter here than it looks */
+#hint{position:absolute;bottom:max(36px,env(safe-area-inset-bottom) + 20px);width:min(88%,400px);margin:0;text-align:center;text-wrap:balance;font-size:13px;line-height:1.5;color:#a6a6a6;opacity:.78;animation:hint .8s 2s both,shine 8s 3s linear infinite}
+#hint span{display:block}
+#hint span+span{margin-top:6px}
+/* a slow light passes through the letters, then rests; under a message it starts as the words come */
+#hint,#message{--tone:#a6a6a6;background:linear-gradient(105deg,var(--tone) 38%,#f0f0f0 50%,var(--tone) 62%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#message{--tone:#bbb}
+#message:not(:empty){animation:shine 8s .2s linear infinite}
+@keyframes hint{from{opacity:0}}
+@keyframes shine{0%{background-position:100% 0}45%,100%{background-position:0 0}}
+@media(max-height:640px){#message{top:62%}#hint{bottom:24px}}
+@media(max-height:450px){#message,#hint{width:min(92%,680px)}#message{top:66%;margin:0;line-height:1.4}#hint{bottom:10px;font-size:12px;line-height:1.35}#hint span+span{margin-top:0}}
+.entryKeys button:disabled{opacity:.4;cursor:default}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas class="fog" id="fog" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div class="flares" aria-hidden="true"><i class="fl" style="left:76%;top:14%"></i><i class="fl s" style="left:88%;top:31%"></i></div>
+<main id="gate" data-enabled="<!--ENABLED-->" data-contact="<!--CONTACT-->">
+<div class="entry"><div class="mascot"><span class="bi" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a0a0a"/><g fill="#ececec"><path class="ear el" d="M18.6 33.5 C12.5 23.5 8 13 5.2 3.4 C14.8 7.6 26.4 13.4 34.6 21.8 Z"/><path class="ear er" d="M38.6 22.2 C45.6 17.4 53 14.4 60.8 12.8 C58.6 20.4 55.2 28.6 50.8 35.6 Z"/><circle cx="34" cy="39.5" r="18"/><path d="M24.5 64 C25 59.5 27 56.5 30 55.8 L38.6 55.8 C41.6 56.5 43.6 59.5 44.1 64 Z"/></g><g class="eye"><g transform="rotate(-24 25.6 42.4)"><ellipse cx="25.6" cy="42.4" rx="5.4" ry="7.4" fill="#9a9a9a"/><ellipse cx="26.4" cy="42.2" rx="4.4" ry="6.4" fill="#0a0a0a"/></g></g><g class="eye"><g transform="rotate(22 43.2 44.2)"><ellipse cx="43.2" cy="44.2" rx="4.6" ry="6.6" fill="#9a9a9a"/><ellipse cx="43.9" cy="44" rx="3.7" ry="5.6" fill="#0a0a0a"/></g></g><g stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round"><path d="M23.4 33.4 L22.6 30.6 M26.4 32.7 L26.1 29.9"/><path d="M44.6 35.9 L45.4 33.2 M47.4 37 L48.6 34.5"/></g><path d="M34.4 57.2 L35.3 60.1 L38.2 60.1 L35.8 61.8 L36.7 64 L34.4 62.6 L32.1 64 L33 61.8 L30.6 60.1 L33.5 60.1 Z" fill="#0a0a0a"/></svg><i></i></span></div><div class="entryKeys" role="group" aria-label="Sign in"><button type="button" id="notion" data-hint="Notion" aria-label="Sign in with Notion"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.6" aria-hidden="true"><path d="M5 5.5 32 3l10.5 7.5v30L15 44 5 35zM5 5.5 15 14l27.5-3.5M15 14v30"/><path d="M19 20.5v-2l7.1-.8 8.2 12.1V18.5L32 18v-1.3l7.2-.9v1.6l-1.9.9v17.4l-3.8 1.1-10-14.3v12.7l2.7.4v1.6l-7.2.8v-1.6l1.8-.7V21z" fill="currentColor" stroke="none"/></svg></button><button type="button" id="passkey" data-hint="Passkey" aria-label="Sign in with a passkey"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" aria-hidden="true"><circle cx="18" cy="14" r="8"/><path d="M3 39v-2c0-6 6.5-10 15-10 2.8 0 5.3.4 7.5 1.3M3 39h18"/><circle cx="36.5" cy="23" r="7"/><path d="M36.5 30v3l-3 3 3 3v3.5M36.5 21v1"/></svg></button></div></div>
+<p id="message" role="status" aria-live="polite"></p>
+<p id="hint"><span>Sign in with Notion first, then you can add a passkey.</span><span>Notion will ask for a page: any will do. The owner of a team connects the right ones later, in the tab Notion.</span></p>
+<noscript>Turn on JavaScript to sign in.</noscript>
+</main>
+<script src="/static/scene.js?v=5"></script>
+<script src="/static/signin.js?v=10"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "app/static/*.js",
+      "app/static/*.mjs",
+      "nextstack/web/**",
+      "tests/**/*.mjs",
+      "biome.jsonc",
+      "!nextstack/web/package-lock.json",
+      "!**/*.svg"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "double",
+      "semicolons": "asNeeded",
+      "arrowParentheses": "asNeeded"
+    }
+  },
+  "linter": {
+    // The rules that find mistakes are on. Each rule that is off here has its reason.
+    "rules": {
+      "preset": "recommended",
+      "correctness": {
+        // A list may name more than the effect reads: what restarts it is often not what it reads.
+        "useExhaustiveDependencies": { "level": "error", "options": { "reportUnnecessaryDependencies": false } },
+        "noUnusedImports": "error",
+        "noUnusedVariables": "error"
+      },
+      "style": {
+        // 'a' + b is as clear as a template.
+        "useTemplate": "off",
+        // The sheet goes from the general to the parts and then to the phone, not from weak selectors to strong ones.
+        "noDescendingSpecificity": "off",
+        // TypeScript cannot see that an element of a ref or a key of a map is there; the code around it does.
+        "noNonNullAssertion": "off"
+      },
+      "suspicious": {
+        // The pieces of a text or of a table have no name but their place, and they are drawn as a whole.
+        "noArrayIndexKey": "off",
+        // 100vh and then 100dvh: the first is for browsers that do not know the second.
+        "noDuplicateProperties": "off",
+        // while ((match = next())) and (cache ??= make()) are used on purpose.
+        "noAssignInExpressions": "off",
+        // forEach(x => list.push(x)): what it returns is not used.
+        "useIterableCallbackReturn": "off"
+      },
+      "complexity": {
+        // Used where a style of the browser or of KaTeX has to be overruled.
+        "noImportantStyles": "off"
+      },
+      "a11y": {
+        // role="group" and role="button" stand where fieldset and button would bring a look or a layout of their own.
+        "useSemanticElements": "off",
+        // A field that opens at a click takes the cursor: this is what the click was for.
+        "noAutofocus": "off",
+        // Takes every canvas for something that can have the focus.
+        "noAriaHiddenOnFocusable": "off"
+      }
+    }
+  }
+}

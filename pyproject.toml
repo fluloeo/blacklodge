@@ -1,0 +1,43 @@
+# Python packages of the whole project. `uv lock` writes uv.lock with every version and its checksum, `uv sync` installs them.
+[project]
+name = "blacklodge"
+version = "2"
+requires-python = ">=3.11"
+dependencies = [
+  # the sign-in: passkeys. The API seals Notion keys with it
+  "cryptography==51.0.1",
+  # the API and the MCP server
+  "alembic==1.18.1",
+  "fastapi==0.135.1",
+  "httpx==0.28.1",
+  "psycopg[binary,pool]==3.3.3",
+  "SQLAlchemy==2.0.46",
+  "uvicorn==0.41.0",
+  # the worker: text of PDFs and the search model
+  "onnxruntime==1.32.0",
+  "pypdf==7.2.0",
+  "tokenizers==0.23.3",
+]
+
+[dependency-groups]
+# checks in a real browser, and the style of the code
+dev = ["playwright==1.66.1", "ruff==0.17.8"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# E4 E7 E9 F: mistakes, I: order of imports, B: likely bugs, UP: what a newer Python writes shorter
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "W"]
+ignore = [
+  "E731",  # a short function with a name may be a lambda
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B023"]  # a check calls the function before its loop goes on
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query"]  # this is how FastAPI asks for them

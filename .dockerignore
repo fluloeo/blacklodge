@@ -1,0 +1,16 @@
+# Only what the image needs. Secrets and data never enter the build.
+*
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!pyproject.toml
+!uv.lock
+!app
+!nextstack
+!docker
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+**/*.db
+**/.env*
+**/*.env

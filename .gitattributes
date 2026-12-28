@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.woff2 binary
+*.ttf binary
+*.png binary
+*.ico binary
+# Libraries of others: they are not counted as our code and not shown in reviews.
+app/static/pdfjs/** linguist-vendored -diff
+app/static/katex/** linguist-vendored -diff
+app/static/markdown-it/** linguist-vendored -diff
+nextstack/web/package-lock.json linguist-generated
