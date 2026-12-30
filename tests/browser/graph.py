@@ -498,7 +498,12 @@ def phone(site):
         "folded at first",
     )
     fold.tap()
-    page.locator(".near button").first.tap()
+    # A finger does not scroll the page to what it presses, and tap() of the browser driver does while the panel is still opening.
+    near = page.locator(".near button").first
+    near.wait_for()
+    eventually(lambda: near.bounding_box() == (site.idle(150), near.bounding_box())[1], True, "the panel has opened")
+    box = near.bounding_box()
+    page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
     page.locator(".pair blockquote").first.wait_for()
     site.idle()
     same(page.evaluate(where), before, "the map stays in place")

@@ -10,6 +10,7 @@ It needs only Python. Any three words will do for the Notion keys in .env: witho
 
 import hashlib
 import json
+import os
 import secrets
 import ssl
 import subprocess
@@ -21,7 +22,8 @@ from pathlib import Path
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = "https://localhost"
+SITE = "https://localhost"  # as the site knows itself
+AT = os.environ.get("SITE_AT", SITE)  # where it answers on this computer
 VISUAL, AUDIO = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
 PEOPLE = ("demo", "visual-only")  # the owner of Visual Lab and a member of both teams; a member of Visual Lab only
 LATE = "late"  # an administrator of Visual Lab in the copy, who is taken out of the team before the site opens
@@ -32,8 +34,13 @@ INSECURE = ssl._create_unverified_context()  # the certificate of localhost is m
 
 def request(method, path, body=None, headers=(), kind="application/json"):
     data = body if isinstance(body, bytes) else None if body is None else json.dumps(body).encode()
-    sent = {"Origin": SITE, **dict(headers), **({"Content-Type": kind} if data is not None else {})}
-    question = urllib.request.Request(SITE + path, data, sent, method=method)
+    sent = {
+        "Host": SITE.removeprefix("https://"),
+        "Origin": SITE,
+        **dict(headers),
+        **({"Content-Type": kind} if data is not None else {}),
+    }
+    question = urllib.request.Request(AT + path, data, sent, method=method)
     try:
         with urllib.request.urlopen(question, timeout=30, context=INSECURE) as answer:
             return answer.status, answer.read()
