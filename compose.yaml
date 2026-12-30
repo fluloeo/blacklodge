@@ -6,10 +6,10 @@ name: blacklodge
 
 x-app: &app
   # The release that belongs to these files. `make build` makes the image from this folder instead.
-  image: ghcr.io/fluloeo/blacklodge:1.0.0
+  image: ghcr.io/fluloeo/blacklodge:1.0.1
   build:
     context: .
-    args: {BLACKLODGE_VERSION: 1.0.0+local}
+    args: {BLACKLODGE_VERSION: 1.0.1+local}
   init: true
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]

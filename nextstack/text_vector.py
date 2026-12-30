@@ -25,6 +25,8 @@ def load(directory):
         with (directory / filename).open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
                 return lambda text: {"error": "model_artifact_mismatch"}
+    # The official builds report their use to Microsoft unless this is set before they are loaded.
+    os.environ["ORT_DISABLE_TELEMETRY"] = "1"
     import numpy
     import onnxruntime as ort
     from tokenizers import Tokenizer

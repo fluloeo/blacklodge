@@ -1,6 +1,6 @@
 # Machine learning
 
-blacklodge uses one small model for two things: the map of similar papers and the search by meaning. It runs on your server, on the CPU. Papers and requests are not sent to anybody.
+blacklodge uses one small model for two things: the map of similar papers and the search by meaning. It runs on your server, on the CPU. Papers and requests are not sent to anybody, and the usage reports of ONNX Runtime are switched off.
 
 There is no generative model inside. Texts, summaries and presentations are written by people or by the AI agents they connect through [MCP](mcp.md).
 

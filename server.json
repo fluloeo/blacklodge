@@ -3,7 +3,7 @@
   "name": "io.github.fluloeo/blacklodge",
   "title": "blacklodge",
   "description": "Papers, notes, tasks, meetings, Notion and roadmap of a research team, on a site of your own.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://github.com/fluloeo/blacklodge/blob/main/docs/mcp.md",
   "repository": { "url": "https://github.com/fluloeo/blacklodge", "source": "github" }
 }
