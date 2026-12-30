@@ -2,6 +2,7 @@
 
 A workspace for a small research team: the next meeting, the tasks for it, the papers, the notes and the road ahead, in one place. It runs [rsrch.cfd](https://rsrch.cfd).
 
+[![Tests](https://img.shields.io/github/actions/workflow/status/fluloeo/blacklodge/tests.yml?branch=main&label=tests)](https://github.com/fluloeo/blacklodge/actions/workflows/tests.yml)
 ![Licence: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licence-PolyForm%20Noncommercial-555)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-555)
 ![PostgreSQL 16 with pgvector](https://img.shields.io/badge/PostgreSQL-16%20%2B%20pgvector-555)
