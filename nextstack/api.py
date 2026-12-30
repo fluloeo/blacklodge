@@ -4,6 +4,7 @@ import re
 import threading
 from collections.abc import Callable, Iterator
 from contextlib import asynccontextmanager
+from html import escape
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
@@ -13,7 +14,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from psycopg import Connection, DataError, errors
 from psycopg.rows import dict_row
@@ -472,6 +473,16 @@ def create_app(
     web = Path(__file__).parent / "web" / "dist"
     if web.is_dir():
         add_admin_page(app, web)
+        contact = os.environ.get("BLACKLODGE_CONTACT")
+        if contact is not None:  # a ready image is built for everybody, so the page learns here whom to write to
+            head = f'<head>\n  <meta name="contact" content="{escape(contact)}">'
+            page = (web / "index.html").read_text().replace("<head>", head, 1)
+            app.add_api_route(
+                "/workspace/",
+                lambda: HTMLResponse(page, headers={"Cache-Control": "no-cache"}),
+                methods=["GET", "HEAD"],
+                include_in_schema=False,
+            )
         app.mount("/workspace", StaticFiles(directory=web, html=True))
     return app
 

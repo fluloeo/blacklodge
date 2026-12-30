@@ -15,7 +15,7 @@ blacklodge needs a machine that is always on, keeps its disk and runs Docker.
 | | Minimum | Comfortable |
 |---|---|---|
 | Processor | 1 virtual CPU, x86-64 or ARM | 2 virtual CPUs |
-| Memory | 1 GB, with the image built elsewhere | 4 GB, enough to build on the server |
+| Memory | 1 GB and 1–2 GB of swap | 2 GB; 4 GB if you build the image on the server |
 | Disk | 10 GB | 20 GB and 1 GB more for each team |
 | System | Linux with Docker Engine and Compose | Ubuntu 24.04 LTS |
 
@@ -31,7 +31,7 @@ The server must be able to reach Notion, arXiv and, for the certificate, Let's E
    ```sh
    make env      # passwords
    $EDITOR .env  # the domain and the keys of Notion
-   make up       # build and start
+   make up       # download the image and start
    ```
 
 5. **Administrator.** Sign in, add a passkey and create the first team.
@@ -48,21 +48,16 @@ curl -s -o /dev/null -w '%{http_code}\n' https://<domain>/api/v2/me      # 401: 
 
 ## A server with 1 GB of memory
 
-Build the image on your computer and send it over. Use `linux/arm64` for an ARM server.
+Add 1–2 GB of swap: reading a large PDF needs memory for a short time. The ready image is enough for such a server, nothing is built on it.
 
-The server needs only three things from this repository: `compose.yaml`, the folder `docker/` and a filled-in `.env`. Make `.env` once, on the server or on your computer.
+An image with changes of your own is better built on your computer and sent over. Use `linux/arm64` for an ARM server, and the name that `compose.yaml` has:
 
 ```sh
-ssh <server> 'mkdir -p blacklodge'
-scp -r compose.yaml docker .env <server>:blacklodge/
-docker build --platform linux/amd64 --build-arg BLACKLODGE_CONTACT=<whom to write to> --tag blacklodge:local .
-docker save blacklodge:local | gzip | ssh <server> 'gunzip | docker load'
-ssh <server> 'cd blacklodge && docker compose up --no-build --detach'
+image=$(sed -n 's/^  image: //p' compose.yaml)
+docker build --platform linux/amd64 --tag "$image" .
+docker save "$image" | gzip | ssh <server> 'gunzip | docker load'
+ssh <server> 'cd blacklodge && make up'
 ```
-
-To update, run `sh docker/backup.sh` on the server, then the same commands without `.env`. The server never builds anything.
-
-Add 1–2 GB of swap on such a server: reading a large PDF needs memory for a short time.
 
 ## Behind another proxy
 

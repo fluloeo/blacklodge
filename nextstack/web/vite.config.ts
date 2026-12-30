@@ -14,10 +14,12 @@ const commits = () => {
   }
 }
 const number = process.env.BLACKLODGE_COMMITS || commits()
+// The ready image carries the number of its release instead.
+const version = process.env.BLACKLODGE_VERSION || (number ? `2.${number}` : '2')
 
 export default defineConfig({
   define: {
-    __VERSION__: JSON.stringify(number ? `2.${number}` : '2'),
+    __VERSION__: JSON.stringify(version),
     // Whom people of this site write to: @name in Telegram, an address of a page, an e-mail, or nothing.
     __CONTACT__: JSON.stringify(process.env.BLACKLODGE_CONTACT ?? ''),
   },

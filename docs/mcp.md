@@ -2,6 +2,8 @@
 
 blacklodge has an MCP server, so an agent can do what a person does on the site: prepare a meeting, read papers, write notes, make a presentation, keep the roadmap up to date.
 
+There is nothing to install separately: the server is a part of the site and speaks Streamable HTTP. You need a [site of your own](self-hosting.md) or an account on one.
+
 ## Connect
 
 1. Open the menu under your name and choose **MCP access**.

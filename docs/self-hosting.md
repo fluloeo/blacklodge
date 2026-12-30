@@ -1,6 +1,6 @@
 # Self-hosting
 
-One server with Docker is enough. For the build you need about 4 GB of memory; the running site needs about 1 GB. [Deployment](deployment.md) helps to choose the server.
+One server with Docker and 1 GB of memory is enough: the image comes ready, for x86-64 and ARM. [Deployment](deployment.md) helps to choose the server.
 
 You will need:
 
@@ -28,7 +28,7 @@ $EDITOR .env
 | `NOTION_APP_ID`, `NOTION_APP_SECRET` | [Key 3](notion.md#key-3-the-connect-notion-button), optional |
 | `SITE_TIMEZONE` | The time zone of your teams, such as `Europe/Berlin`. It decides which day a meeting belongs to and what a time without a zone means for agents |
 | `SITE_LANGUAGE` | `en` or `ru`: how the stages of meetings are named, “Meeting of 14 December” |
-| `SITE_CONTACT` | Whom people write to: `@name` in Telegram, an e-mail or a page. It is built into the page, so run `make up` after a change |
+| `SITE_CONTACT` | Whom people write to: `@name` in Telegram, an e-mail or a page. Run `make up` after a change |
 
 ## 3. Start
 
@@ -110,4 +110,4 @@ git pull
 make up
 ```
 
-The tables are brought up to date at the start. There is no way back to older tables except the backup.
+`git pull` brings the number of the new image, and `make up` downloads it. The tables are brought up to date at the start. There is no way back to older tables except the backup.

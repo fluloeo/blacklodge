@@ -1,6 +1,7 @@
 # One image for every service of blacklodge: the API, the worker, the sign-in and the setup of the database.
 
-FROM node:22-alpine AS web
+# The pages are the same for every processor, so they are built once, on the one that builds.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS web
 WORKDIR /src/nextstack/web
 COPY nextstack/web/package.json nextstack/web/package-lock.json ./
 # Node gives a connection 0.25 s by default, which is too little behind a VPN or a slow network.
@@ -8,12 +9,16 @@ RUN NODE_OPTIONS=--network-family-autoselection-attempt-timeout=5000 npm ci --no
 COPY app/static /src/app/static
 COPY app/fonts /src/app/fonts
 COPY nextstack/web ./
-# The number in the footer (v2.<commits>) and whom the people of the site write to.
-ARG BLACKLODGE_COMMITS=""
-ARG BLACKLODGE_CONTACT=""
-RUN BLACKLODGE_COMMITS="$BLACKLODGE_COMMITS" BLACKLODGE_CONTACT="$BLACKLODGE_CONTACT" npm run build
+# The number in the footer. Whom the people of the site write to is a setting of the API.
+ARG BLACKLODGE_VERSION=""
+RUN BLACKLODGE_VERSION="$BLACKLODGE_VERSION" BLACKLODGE_CONTACT="" npm run build
+# The licence of what the built page contains: it goes with the image.
+RUN install -d /licences && for part in react react-dom scheduler; do cp node_modules/$part/LICENSE /licences/$part.txt; done
 
 FROM python:3.12-slim
+LABEL org.opencontainers.image.source=https://github.com/fluloeo/blacklodge \
+      org.opencontainers.image.description="A workspace for a small research team" \
+      org.opencontainers.image.licenses=PolyForm-Noncommercial-1.0.0
 # uv puts the packages of uv.lock here, exactly those versions. It is not a part of the image itself.
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 PATH=/opt/venv/bin:$PATH
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MALLOC_ARENA_MAX=2 \
@@ -30,6 +35,7 @@ ADD --checksum=sha256:da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d
 ADD --checksum=sha256:afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1 --chmod=644 \
     https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/751bff37182d3f1213fa05d7196b954e230abad9/onnx/model_quantized.onnx /opt/model/
 COPY LICENSE THIRD_PARTY_NOTICES.md ./
+COPY --from=web /licences licences
 COPY app app
 COPY nextstack nextstack
 COPY docker docker

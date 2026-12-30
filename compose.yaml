@@ -1,16 +1,15 @@
 # blacklodge on your own server: https by itself, sign-in with Notion or a passkey.
 #   make env      writes .env with random passwords; fill in the address and the Notion keys
-#   make up       builds and starts everything
+#   make up       downloads the ready image and starts everything
 # The steps are in docs/self-hosting.md.
 name: blacklodge
 
 x-app: &app
-  image: blacklodge:local
+  # The release that belongs to these files. `make build` makes the image from this folder instead.
+  image: ghcr.io/fluloeo/blacklodge:1.0.0
   build:
     context: .
-    args:
-      BLACKLODGE_COMMITS: ${BLACKLODGE_COMMITS:-}
-      BLACKLODGE_CONTACT: ${SITE_CONTACT:-}
+    args: {BLACKLODGE_VERSION: 1.0.0+local}
   init: true
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
@@ -68,6 +67,7 @@ services:
       BLACKLODGE_MCP_PUBLIC_ORIGIN: https://${SITE_DOMAIN:?}
       BLACKLODGE_NOTION_REFRESH_MINUTES: "60"
       BLACKLODGE_LANGUAGE: ${SITE_LANGUAGE:-en}
+      BLACKLODGE_CONTACT: ${SITE_CONTACT:-}
       BLACKLODGE_TIMEZONE: ${SITE_TIMEZONE:-UTC}
       BLACKLODGE_NOTION_SECRET: ${ENCRYPTION_KEY:-}
       BLACKLODGE_NOTION_APP_ID: ${NOTION_APP_ID:-}

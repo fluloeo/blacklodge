@@ -46,19 +46,19 @@ A workspace for a small research team: the next meeting, the tasks for it, the p
 
 ## Quick start
 
-You need a server with [Docker](https://docs.docker.com/get-docker/) and Compose, a domain that points to it, and 4 GB of memory for the build.
+You need a server with [Docker](https://docs.docker.com/get-docker/) and Compose, a domain that points to it, and 1 GB of memory.
 
 ```sh
 git clone https://github.com/fluloeo/blacklodge.git
 cd blacklodge
 make env      # writes .env with random passwords
 $EDITOR .env  # the address of the site and the Notion keys
-make up       # builds and starts everything, with https
+make up       # downloads the ready image and starts everything, with https
 ```
 
 To look around first, open the [demo](https://rsrch.cfd/demo/): it needs no account, and what you change stays in your tab. It runs in the browser on a prepared copy of the data, so arXiv search, a live Notion, invitations and agents work only on a site of your own. The demo itself is not a part of this repository.
 
-It runs on any always-on server with Docker, for example a small VPS. [Deployment](docs/deployment.md) says what fits, what does not and how to manage with 1 GB of memory.
+It runs on any always-on server with Docker, for example a small VPS. [Deployment](docs/deployment.md) says what fits and what does not.
 
 **You need keys from Notion.** People sign in with it, so nobody can enter the site until three values are in `.env`. The keys are free:
 

@@ -88,7 +88,7 @@ opens() {        # the proxy runs and has read its settings
 
 list=$(mktemp)
 trap 'rm -f "$list"' EXIT
-docker image inspect blacklodge:local >/dev/null 2>&1 || docker compose build api      # a small server gets its image from elsewhere
+docker compose pull --quiet --policy missing data || docker compose build data      # before anything is changed
 docker compose up --detach --wait db
 case "$from" in
   --back)

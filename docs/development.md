@@ -52,7 +52,7 @@ The addresses and checksums of the two model files are in the [Dockerfile](../Do
 | `BLACKLODGE_NOTION_SECRET` | API | 32 random bytes in Base64 that seal the Notion tokens |
 | `BLACKLODGE_NOTION_REFRESH_MINUTES` | API | How often copies of Notion pages are read again |
 | `BLACKLODGE_TIMEZONE`, `BLACKLODGE_LANGUAGE` | API | Time zone of the site (`UTC` by default) and the language of the names of meeting stages, `en` or `ru` |
-| `BLACKLODGE_CONTACT` | build, sign-in | Whom people write to |
+| `BLACKLODGE_CONTACT` | API, sign-in, build | Whom people write to |
 
 ## Tests
 
@@ -70,4 +70,10 @@ The addresses and checksums of the two model files are in the [Dockerfile](../Do
 
 ## The version in the footer
 
-`v2.140` means the second generation of the site, commit number 140. When you build from a copy without git, pass the number in `BLACKLODGE_COMMITS`.
+`v2.140` means the second generation of the site, commit number 140. When you build from a copy without git, pass the number in `BLACKLODGE_COMMITS`. The image shows the number of its release, and `+local` when you have built it yourself.
+
+## The image and releases
+
+`make up` starts the ready image `ghcr.io/fluloeo/blacklodge`. After a change of the code use `make build`: it builds the image from your folder and starts the site with it.
+
+For a release put the new number into `compose.yaml` (twice) and `server.json`, commit, and push the tag `v<number>` when the tests have passed. [release.yml](../.github/workflows/release.yml) then builds the image for x86-64 and ARM and updates the entry in the [MCP Registry](https://registry.modelcontextprotocol.io).

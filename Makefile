@@ -1,9 +1,8 @@
 # make help shows what is here.
 .DEFAULT_GOAL := help
 VENV := .venv
-export BLACKLODGE_COMMITS ?= $(shell git rev-list --count HEAD 2>/dev/null)
 
-.PHONY: help env up down logs passkeys people backup restore install web format lint test test-db test-browser clean
+.PHONY: help env up build down logs passkeys people backup restore install web format lint test test-db test-browser clean
 
 help: ## show this list
 	@awk -F ':.*## ' '/^[a-z-]+:.*## /{printf "  make %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -12,7 +11,10 @@ help: ## show this list
 env: ## write .env with random passwords (an existing one is not touched)
 	@sh docker/make_env.sh
 
-up: ## build and start the site described in .env
+up: ## start the site described in .env; the ready image is downloaded
+	docker compose up --detach
+
+build: ## build the image from this folder, with your changes, and start the site with it
 	docker compose up --build --detach
 
 down: ## stop the site; its data stay

@@ -13,6 +13,8 @@ The licence of blacklodge covers its own code. The parts below belong to their a
 
 ## Installed or downloaded
 
+The ready image contains these parts, except PostgreSQL and Caddy, which have images of their own. The licences of the Python packages lie beside them in `/opt/venv`, those of the interface in `/srv/blacklodge/licences`, those of the system in `/usr/share/doc`. The text of Apache-2.0 is in `app/static/pdfjs/LICENSE`.
+
 | Part | Licence |
 |---|---|
 | Python packages: FastAPI, SQLAlchemy, Alembic, ONNX Runtime | MIT |
